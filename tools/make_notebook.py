@@ -118,7 +118,12 @@ start to bright at the end.
 """)
 
 code("""
-dance.time_composite().show()
+if hasattr(dance, "time_composite"):
+    dance.time_composite().show()
+else:
+    # The time-coloured composite is in the development version, not yet in the release on PyPI.
+    print("Not in this version of the toolbox. To try it, install the development version:")
+    print('!pip install -q "musicalgestures[pose] @ git+https://github.com/fourMs/MGT-python.git"')
 """)
 
 md("""
