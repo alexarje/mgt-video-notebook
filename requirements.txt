@@ -1,0 +1,5 @@
+musicalgestures[pose]>=1.32.0
+pandas
+matplotlib
+numpy
+jupyterlab
