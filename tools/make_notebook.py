@@ -262,6 +262,83 @@ except ImportError:
 """)
 
 md("""
+## 8. Other kinds of video
+
+The dancer and the pianist were filmed for analysis: a fixed camera, even light, one person. Most
+video is not like that. Here the same overview (average image, videogram, motiongram, quantity of
+motion) on five open recordings from the fourMs Lab, in the lab and outside it, musical and not:
+
+| Clip | Where | Musical? | What makes it hard |
+|---|---|---|---|
+| jazz guitarist | motion capture lab | yes | dark room, small motion |
+| cymbal improvisation | motion capture lab | yes | fast strokes |
+| walking in snow | outdoors | no | the camera moves with the walker |
+| grinding coffee | a kitchen | no | close-up of the hands |
+| Sverm-Resonans | a public installation | yes | an edited video with cuts |
+
+All five are open recordings on Zenodo under CC BY 4.0. Short excerpts, scaled down, sit in this
+notebook's repository (`videos/`, with the credits and DOIs in its README); the cell below fetches
+them, about 6 MB in all.
+""")
+
+code("""
+import urllib.request
+RAW = "https://raw.githubusercontent.com/alexarje/mgt-video-notebook/main/videos/"
+clips = {
+    "Jazz guitarist in the lab": "guitar.mp4",
+    "Cymbal improvisation in the lab": "cymbal.mp4",
+    "Walking in snow, outdoors": "snow.mp4",
+    "Grinding coffee, at home": "coffee.mp4",
+    "Sverm-Resonans, a public installation": "sverm.mp4",
+}
+for name in clips.values():
+    if not os.path.exists(name):
+        urllib.request.urlretrieve(RAW + name, name)
+print(clips)
+""")
+
+md("""
+One function draws the overview, so that every clip is shown the same way.
+""")
+
+code("""
+def overview(filename, title):
+    v = mg.MgVideo(filename)
+    avg, vgy, mgy = v.average(), v.videograms()[1], v.motiongrams()[1]
+    v.motiondata()
+    m = pd.read_csv(os.path.splitext(v.filename)[0] + "_motion.csv")
+    fig = plt.figure(figsize=(12, 6)); g = fig.add_gridspec(2, 3, height_ratios=[1, 0.6])
+    for i, (img, label) in enumerate([(avg, "average image (space)"),
+                                      (vgy, "videogram (space and time)"),
+                                      (mgy, "motiongram (space and time)")]):
+        ax = fig.add_subplot(g[0, i]); ax.imshow(plt.imread(img.filename), aspect="auto")
+        ax.set_title(label, fontsize=10); ax.axis("off")
+    ax = fig.add_subplot(g[1, :]); ax.plot(m["Time"] / 1000, m["Qom"], lw=0.8)
+    ax.set_xlabel("time (s)"); ax.set_ylabel("quantity of motion"); ax.set_title("quantity of motion (time)", fontsize=10)
+    fig.suptitle(title); plt.tight_layout(); plt.show()
+
+for title, f in clips.items():
+    overview(f, title)
+""")
+
+md("""
+What to look for:
+
+- Jazz guitarist: a dark room and small motion give an almost black motiongram, and the quantity
+  of motion is mostly noise. Try `mg.MgVideo("guitar.mp4").motiongrams(threshold=0.02)` to see
+  more. Light is part of the measurement.
+- Cymbal: each stroke is a peak, and the motiongram shows the arm's arc stroke by stroke.
+- Walking in snow: the camera moves, so everything in the picture moves, and the diagonal stripes
+  are the scene sliding past. The boots show as the repeated peaks at the bottom of the videogram
+  and the motiongram.
+- Grinding coffee: the turning hand gives a regular rhythm in all three time views; a close-up
+  measures the action and not the body.
+- Sverm-Resonans: the spikes in the quantity of motion are cuts in the edited video, not motion
+  in the room. Between the cuts, people stand almost still. Edited material must be cut into its
+  shots before any motion is measured.
+""")
+
+md("""
 ## What it cannot tell you
 
 Everything here is measured in the picture. It says that something moved, where and when, not why,
